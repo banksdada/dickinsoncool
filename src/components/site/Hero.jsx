@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Check, Star } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import QuoteWidget from "./QuoteWidget";
@@ -12,7 +11,7 @@ export default function Hero({ onQuote }) {
       <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ink to-transparent" />
 
       <div className="container-x grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-16 lg:py-28">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+        <div className="animate-in fade-in slide-in-from-bottom-6 duration-1000">
           <p className="eyebrow flex items-center gap-3 text-white/70">
             <span className="h-px w-8 bg-accent" />Recycling and waste removal throughout Bolton and the Northwest
           </p>
@@ -37,10 +36,10 @@ export default function Hero({ onQuote }) {
               <span className="font-mono text-[11px] uppercase tracking-wider text-white/60">Highly rated by our clients on Google</span>
             </div>
           </div>
-        </motion.div>
-        <motion.div id="hero-quote" initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}>
+        </div>
+        <div id="hero-quote" className="animate-in fade-in slide-in-from-bottom-8 duration-1000">
           <QuoteWidget onQuote={onQuote} />
-        </motion.div>
+        </div>
       </div>
     </section>
   );

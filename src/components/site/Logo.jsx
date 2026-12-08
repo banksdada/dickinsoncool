@@ -5,10 +5,10 @@ export default function Logo({ light = false }) {
         JD
       </span>
       <span className="leading-none">
-        <span className={`block whitespace-nowrap font-heading text-[17px] font-extrabold uppercase tracking-[-0.01em] ${light ? "text-white" : "text-foreground"}`}>
+        <span className={`block whitespace-nowrap font-heading text-[15px] font-extrabold sm:text-[17px] uppercase tracking-[-0.01em] ${light ? "text-white" : "text-foreground"}`}>
           J Dickinson <span className="serif-accent normal-case text-primary">&amp;</span> Sons
         </span>
-        <span className={`mt-1 block whitespace-nowrap font-mono text-[9.5px] uppercase tracking-[0.2em] ${light ? "text-white/60" : "text-muted-foreground"}`}>
+        <span className={`mt-1 hidden whitespace-nowrap font-mono sm:block text-[9.5px] uppercase tracking-[0.2em] ${light ? "text-white/60" : "text-muted-foreground"}`}>
           Est. 1939 · Recycling your future
         </span>
       </span>
