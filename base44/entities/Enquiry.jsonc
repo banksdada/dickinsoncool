@@ -1,0 +1,106 @@
+{
+  "name": "Enquiry",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Customer name"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "customer_type": {
+      "type": "string",
+      "enum": [
+        "Domestic",
+        "Commercial"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "Skip hire",
+        "Bin collection",
+        "Recycling",
+        "Direct tipping",
+        "Other"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "pink",
+        "gray"
+      ]
+    },
+    "postcode": {
+      "type": "string"
+    },
+    "waste_type": {
+      "type": "string"
+    },
+    "skip_size": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "New",
+        "Contacted",
+        "Quoted",
+        "Booked",
+        "Closed"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "green",
+        "gray"
+      ],
+      "default": "New"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "phone",
+    "service"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
