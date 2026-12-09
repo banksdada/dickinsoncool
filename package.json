@@ -8,7 +8,9 @@
     "build": "vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "smoke": "node scripts/ssr-check.mjs",
+    "serve:local": "node scripts/serve-local.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.65",
