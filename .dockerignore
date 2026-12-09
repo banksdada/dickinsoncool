@@ -9,7 +9,6 @@ dist
 .env
 .env.*
 !.env.example
-base44/.app.jsonc
 .vscode
 .idea
 .DS_Store

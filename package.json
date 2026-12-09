@@ -1,5 +1,5 @@
 {
-  "name": "base44-tanstack-app",
+  "name": "dickinson-portfolio",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,8 +13,6 @@
     "serve:local": "node scripts/serve-local.mjs"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.65",
-    "@base44/vite-plugin": "^1.0.56",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^5.9.1",
     "@radix-ui/react-accordion": "^1.2.3",

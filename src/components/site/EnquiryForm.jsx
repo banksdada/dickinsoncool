@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { submitEnquiry } from "@/lib/server-fns";
 import { SERVICE_OPTIONS, WASTE_TYPES, SKIPS, PHONE } from "@/lib/site-data";
 
 const EMPTY = { name: "", email: "", phone: "", service: "Skip hire", customer_type: "Domestic", postcode: "", waste_type: "", skip_size: "", message: "" };
@@ -20,7 +20,7 @@ export default function EnquiryForm({ prefill }) {
     if (!consent) { setError("Please agree to our privacy policy before continuing."); return; }
     setError(""); setStatus("sending");
     try {
-      await base44.entities.Enquiry.create({ ...form, status: "New" });
+      await submitEnquiry({ data: { ...form } });
       setStatus("sent");
     } catch {
       setStatus("idle");

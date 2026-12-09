@@ -6,10 +6,7 @@
 //   npm run build && node scripts/serve-local.mjs   # http://127.0.0.1:4173
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { register } from "node:module";
 import { extname, normalize } from "node:path";
-
-register("./cloudflare-loader.mjs", { parentURL: import.meta.url });
 
 const PORT = Number(process.env.PORT ?? 4173);
 const CLIENT_DIR = new URL("../dist/client/", import.meta.url);
@@ -33,19 +30,26 @@ const TYPES = {
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
-  if (url.pathname.startsWith("/assets/")) {
-    const rel = normalize(url.pathname.slice(1)).replace(/^(\.\.[/\\])+/, "");
-    try {
-      const data = await readFile(new URL(rel, CLIENT_DIR));
-      res.writeHead(200, { "content-type": TYPES[extname(rel)] ?? "application/octet-stream" });
-      res.end(data);
-    } catch {
-      res.writeHead(404).end("not found");
-    }
+  // Anything that exists in dist/client (hashed assets, public/ images) is
+  // served straight from disk; everything else goes to the SSR handler.
+  const rel = normalize(url.pathname.slice(1)).replace(/^(\.\.[/\\])+/, "");
+  try {
+    const data = await readFile(new URL(rel, CLIENT_DIR));
+    res.writeHead(200, { "content-type": TYPES[extname(rel)] ?? "application/octet-stream" });
+    res.end(data);
     return;
+  } catch {
+    // not a static file — fall through to the Worker
   }
   try {
-    const upstream = await worker.fetch(new Request(url, { method: req.method, headers: req.headers }));
+    const method = req.method ?? "GET";
+    let body;
+    if (!["GET", "HEAD"].includes(method)) {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      body = new Uint8Array(Buffer.concat(chunks));
+    }
+    const upstream = await worker.fetch(new Request(url, { method, headers: req.headers, body }));
     res.writeHead(upstream.status, Object.fromEntries(upstream.headers));
     res.end(Buffer.from(await upstream.arrayBuffer()));
   } catch (err) {

@@ -3,10 +3,6 @@
 // where workerd will not start (e.g. macOS < 13.5). Assets (/assets/*) are NOT
 // served here — workerd serves those in the real deployment.
 import { writeFile } from "node:fs/promises";
-import { register } from "node:module";
-
-// Must happen before the bundle is imported: resolves "cloudflare:workers" to a stub.
-register("./cloudflare-loader.mjs", { parentURL: import.meta.url });
 
 const mod = await import(new URL("../dist/server/index.js", import.meta.url));
 const worker = mod.default;

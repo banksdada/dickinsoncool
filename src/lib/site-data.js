@@ -3,10 +3,10 @@ export const PHONE_HREF = "tel:01204696446";
 export const EMAIL = "sales@jdickinson.co.uk";
 
 export const IMAGES = {
-  hero: "https://media.base44.com/images/public/6b1831917df35f1fc6f39dc1/17836e3faa6ce17bf4e526d330ffdc39_generated_65b9cfc5.png",
-  facility: "https://media.base44.com/images/public/6b1831917df35f1fc6f39dc1/5c3a2afd71a43cc98f339472f9f5c244_generated_9f91ec2f.png",
-  team: "https://media.base44.com/images/public/6b1831917df35f1fc6f39dc1/0a594ace3f50e3efe067c389f0010c6d_generated_d12826de.png",
-  materials: "https://media.base44.com/images/public/6b1831917df35f1fc6f39dc1/35a7b49d75b2b9a8e3383e88de26a3ef_generated_8ae458f1.png",
+  hero: "/img/hero.png",
+  facility: "/img/facility.png",
+  team: "/img/team.png",
+  materials: "/img/materials.png",
 };
 
 export const NAV = [

@@ -13,17 +13,13 @@
 
 FROM node:24-bookworm-slim
 
-# Base44 platform params baked into the browser bundle at build time.
-# Optional: without them the site renders fine but the enquiry form cannot
-# reach the Base44 Enquiry entity (it falls back to "call us").
-ARG VITE_BASE44_APP_ID=
-ARG VITE_BASE44_APP_BASE_URL=
-ARG VITE_BASE44_BACKEND_URL=
-ENV VITE_BASE44_APP_ID=${VITE_BASE44_APP_ID} \
-    VITE_BASE44_APP_BASE_URL=${VITE_BASE44_APP_BASE_URL} \
-    VITE_BASE44_BACKEND_URL=${VITE_BASE44_BACKEND_URL}
-
-# Never report metrics or phone home from the container.
+# Runtime environment variables (resource → Environment Variables)
+#
+#   RESEND_API_KEY   required — the quote form sends one email per enquiry
+#   ENQUIRY_TO       optional — defaults to sales@jdickinson.co.uk
+#   ENQUIRY_FROM     optional — must be a sender verified at resend.com
+#
+# No build-time variables are needed: the site carries no external platform.
 ENV WRANGLER_SEND_METRICS=false \
     CI=true
 
@@ -38,12 +34,9 @@ RUN npm run build
 
 EXPOSE 8080
 
-# Serve the built Worker through Vite's preview server:
-#   - runs the SSR bundle in workerd (@cloudflare/vite-plugin preview), and
-#   - inherits server.proxy, so /api/apps/* and /api/app-logs/* are forwarded to
-#     VITE_BASE44_APP_BASE_URL (set at runtime) instead of hitting the Worker —
-#     without it the enquiry form and analytics cannot reach Base44.
-# If preview ever fails, the fallback that skips the proxy is:
+# Serve the built Worker through Vite's preview server, which runs the SSR
+# bundle in workerd (@cloudflare/vite-plugin preview) and serves dist/client.
+# If preview ever fails, the fallback is:
 #   npx wrangler dev --config dist/server/wrangler.json --ip 0.0.0.0 --port 8080
 CMD ["npx", "vite", "preview", "--host", "0.0.0.0", "--port", "8080", "--strictPort"]
 
