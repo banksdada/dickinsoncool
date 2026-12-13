@@ -19,6 +19,7 @@ const Enquiry = z.object({
   waste_type: z.string().max(60),
   skip_size: z.string().max(60),
   message: z.string().max(2000).optional().default(""),
+  turnstile_token: z.string().optional(),
 });
 
 const body = (d) =>
@@ -88,6 +89,26 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       // No request context (e.g. a test call) — the daily cap still applies.
     }
     guardEnquiry(ip, data.email.toLowerCase());
+
+    // Cloudflare Turnstile (global_test.md #4): enforced only when
+    // TURNSTILE_SECRET_KEY is set; the widget key is VITE_TURNSTILE_SITE_KEY.
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+    if (turnstileSecret) {
+      const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: turnstileSecret,
+          response: data.turnstile_token || "",
+          remoteip: ip,
+        }),
+      });
+      const verifyJson = await verifyRes.json().catch(() => ({}));
+      if (!verifyJson.success) {
+        console.error("[ALERT] Turnstile verification failed", verifyJson["error-codes"]);
+        throw new Error("Bot check failed — please try again.");
+      }
+    }
 
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) {
