@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const TURNSTILE_SITEKEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { submitEnquiry } from "@/lib/server-fns";
 import { SERVICE_OPTIONS, WASTE_TYPES, SKIPS, PHONE } from "@/lib/site-data";
@@ -11,6 +13,36 @@ export default function EnquiryForm({ prefill }) {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef(null);
+
+  // Cloudflare Turnstile widget (global_test.md #4) — only when a site key
+  // is configured; server-side verification is gated on the secret key.
+  useEffect(() => {
+    if (!TURNSTILE_SITEKEY || !turnstileRef.current) return;
+    let cancelled = false;
+    const render = () => {
+      if (cancelled || !turnstileRef.current || !window.turnstile) return;
+      window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITEKEY,
+        callback: (t) => setTurnstileToken(t),
+        "expired-callback": () => setTurnstileToken(""),
+      });
+    };
+    if (window.turnstile) {
+      render();
+    } else if (!document.querySelector('script[src*="turnstile/v0/api.js"]')) {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+      s.async = true;
+      s.defer = true;
+      s.onload = render;
+      document.head.appendChild(s);
+    } else {
+      const iv = setInterval(() => { if (window.turnstile) { clearInterval(iv); render(); } }, 200);
+    }
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => { if (prefill) setForm((f) => ({ ...f, ...prefill })); }, [prefill]);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -20,7 +52,7 @@ export default function EnquiryForm({ prefill }) {
     if (!consent) { setError("Please agree to our privacy policy before continuing."); return; }
     setError(""); setStatus("sending");
     try {
-      await submitEnquiry({ data: { ...form } });
+      await submitEnquiry({ data: { ...form, turnstile_token: turnstileToken || undefined } });
       setStatus("sent");
     } catch {
       setStatus("idle");
@@ -62,6 +94,7 @@ export default function EnquiryForm({ prefill }) {
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" />
         <span>Please tick this box to agree to our <a href="https://www.jdickinson.co.uk/privacy-policy/" target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a> before continuing. We do not sell or share your data with any other companies.</span>
       </label>
+      {TURNSTILE_SITEKEY && <div ref={turnstileRef} className="mt-6" />}
       {error && <p className="mt-4 text-[14px] text-primary">{error}</p>}
       <button disabled={status === "sending"} className="group mt-7 flex w-full items-center justify-center gap-2 rounded-sm bg-primary py-4 text-[14px] font-semibold uppercase tracking-wide text-primary-foreground transition hover:bg-primary/90 disabled:opacity-70">
         {status === "sending" ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Send my quote request <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></>}
